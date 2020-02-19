@@ -1,27 +1,28 @@
-Based on the [HTTP/2 protocol](https://httpwg.org/specs/rfc7540.html#FrameHeader) with limitations. Primerly there is no need to account for headers at this time. 
+DUCTdb is implemented using Apple's Network Framework based on a HTTP/2 **like** protocol. 
 
 ## Establishing a connection
 
-The client initiates a connection by first saending a http/2 preface message, which consists of the following 24 octets:
+As soon as the connection is established the client must send the following 24 octet header. And may also send the SETTINGS frame immediately following.
 
     0x505249202a20485454502f322e300d0a0d0a534d0d0a0d0a
 
-The client should then send the SETTINGS frame that may immediately follow the client preface. The first frame sent by the server will be the settings frame. The server setting frame must be acknoledged by the client. Likewise the server will acknowledge the client settings frame. 
+Immediately following its receipt the server will send its preface frame that is actually an empty SETTINGS frame. The Server may also send a settings frame following its preface. 
 
-The server will acknowledge only the following settings:
+At this time the following settings are recognized: 
 
 | SETTING | PAYLOAD |
 |------------|-------------|
 | ENABLE_PUSH | 0x02 |
 | MAX_CONCURRENT_STREAMS | 0x03 |
 
-The SETTINGS frame on either side must be acknoledged by a ACK frame before the settings can take affect. The SETTINGS ACK frame is an empty SETTINGS frame with flag set to `0x01`.
 
-The SETTING frames __must__ be sent by both endpoints at the start of any connection and may laso be sent at other times. 
+The SETTINGS frame is acknoledged by the settings ACK frame on either side for them to take affect. However the settings are not negotiable. 
 
-## HTTP/2 Transport Layer Frame Formats
+The SETTING frames __must__ be sent by both endpoints at the start of any connection and may also be sent at other times. 
 
-Frame formats are implemented as described by the [spec](https://httpwg.org/specs/rfc7540.html#FramingLayer). See comments in data DUC Operation data models for application layer data formats. The standard frame is as follows:
+## Frame Formats
+
+Frame formats are implemented as described by the [spec](https://httpwg.org/specs/rfc7540.html#FramingLayer). The 
 
 ```
 +-----------------------------------------------+
@@ -36,8 +37,8 @@ Frame formats are implemented as described by the [spec](https://httpwg.org/spec
 
 ```
 
-The 24 bit payload length is 0 if there is no payload. The following are the standard HTTP/2 frame types:
- 
+The 24 bit payload length is 0 if there is no payload. The following are HTTP/2 frame types:
+
 |Type | Description |
 |-------|--------------|
 | DATA (0x00) | Data passed to application |
@@ -63,15 +64,17 @@ Each setting is defined in 6 cotects where the first two octets identify the set
 +---------------------------------------------------------------+
 ```
 
-The following setting frame informs the server that it is accepting push frames and it is requesting that the server handle a maimum of 128 concurrent streams. 
+For example following setting frame informs the server that it is accepting push frames and it is requesting that the server handle a maimum of 128 concurrent streams. 
 
     00000C 04 00 00000000 0002 00000000 0003 00000080
     
-These are the only two settings accepted at this time. Please see the http2 docs for a complete list of settings. The settings frame is acknoledged by a `0x04` flag and zero length payload as follows:
+The SETTINGS frame is acknowledged by an empty SETTINGS and the flag value of `0x01` as follows:
 
     000000 04 01 00000000 
 
-The connection is assume to be established when setting frames are received by both endpoints. The `ACK` is preferable but not guaranteed to be sent or received. If it is not received the sender may not assume that the server will be able to handle the requested settings. 
+The connection is assumed to be established when setting frames are received by both end points. However default settings may be assumed and connection may proceed even without the settings frame being received. 
+
+At this time only TCP connections are supported. 
 
 ## Application Layer Operations
 
