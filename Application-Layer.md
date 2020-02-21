@@ -1,6 +1,5 @@
 Application layer requests and responses are conducted via the DATA frame (x00). 
 
-
 Data Frame Format
 ```
 +-----------------------------------------------+
@@ -9,7 +8,7 @@ Data Frame Format
 |   0x00        |   Flags (8)   |
 +-+-------------+---------------+-------------------------------+
 |R|                 Stream Identifier (31)                      |
-+=+=============================================================+
++=+=============+===============================================+
 | Pad length (8)|
 +---------------+---------------+
 |   Reserved    |   Operation   |
@@ -21,15 +20,15 @@ Data Frame Format
 
 ```
 
-See the datamodel for operation codes. 
+
+## Operations
 
 | Operation             | Data           | Response                 | 
 |---------------------|--------------| ------------------------| 
-| `SIGNUP`               | `{ "email": "user email", "password": "password",  "name": "User Name", "cellPhone": "+1-000-000-0000" }`  | `{"success": true, "uuid": [UInt8[0..<16]}]` |  
-| `VALIDATE_EMAIL` | `{ "userId": "users uuid", "code": "919918" }` | `{"success": true }` |
-| `LOGIN` |  `{ "userId": "user email", "password": "password" }` |  `{"success": true }` |
+
 | `CREATE_STEM_CELL` |  |  `{"success": true }` |
 
+### CREATE_STEM_CELL 
 
 
 The service may return `success` attribute and may not. In case it is not present `success` should be assumed. In case of an error, the json may return an error code and an optional error description as follows:
